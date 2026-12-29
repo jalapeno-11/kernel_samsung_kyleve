@@ -381,7 +381,7 @@ static struct platform_device nt35510_panel_device = {
 };
 #endif
 
-#ifdef CONFIG_LCD_HX8369_SUPPORT
+#if defined(CONFIG_LCD_HX8369_SUPPORT) || defined(CONFIG_LCD_HX8369_CS02_SUPPORT)
 static struct platform_device hx8369_panel_device = {
 	.name = "HX8369",
 	.id = -1,
@@ -474,7 +474,7 @@ static struct platform_device *hawaii_kyleve_devices[] __initdata = {
 #ifdef CONFIG_LCD_NT35510_SUPPORT
 	&nt35510_panel_device,
 #endif
-#ifdef CONFIG_LCD_HX8369_SUPPORT
+#if defined(CONFIG_LCD_HX8369_SUPPORT) || defined(CONFIG_LCD_HX8369_CS02_SUPPORT)
 	&hx8369_panel_device,
 #endif	
 #ifdef CONFIG_HAWAII_MM_H264
