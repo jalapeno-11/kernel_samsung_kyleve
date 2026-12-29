@@ -423,7 +423,7 @@ struct kona_fb_platform_data konafb_devices[] __initdata = {
 		.height = 800,
 		.fps = 60,
 		.lanes = 2,
-		.hs_bps = 490000000,//350000000
+		.hs_bps = 350000000,
 		.lp_bps = 8000000,
 #ifdef CONFIG_IOMMU_API
 		.pdev_iommu = &iommu_mm_device,
