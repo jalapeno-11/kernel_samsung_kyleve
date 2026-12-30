@@ -44,6 +44,18 @@ static void __iomem *scu_base = (void __iomem *)(KONA_SCU_VA);
 void __init smp_init_cpus(void)
 {
 	unsigned int i, ncores = scu_get_core_count(scu_base);
+
+#ifdef CONFIG_MACH_HAWAII_SS_KYLEVE
+	/* BCM21664 KYLEVE has one physical CPU. Keep SMP semantics,
+	 * but do not advertise or try to start the phantom second core.
+	 * Generic ARM code skips platform_smp_prepare_cpus for one core.
+	 */
+	init_cpu_possible(cpumask_of(0));
+	scu_enable(scu_base);
+	set_smp_cross_call(gic_raise_softirq);
+	pr_info("KYLEVE SMP: SCU reports %u core(s); using CPU0 only\n", ncores);
+	return;
+#endif
 	
 	for (i = 0; i < ncores; i++)
 		set_cpu_possible(i, true);
