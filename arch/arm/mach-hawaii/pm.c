@@ -12,6 +12,7 @@
 #include <mach/appf_internals.h>
 #include <mach/appf_helpers.h>
 #include <linux/sched.h>
+#include <linux/cpumask.h>
 #include <linux/cpuidle.h>
 #include <linux/pm.h>
 #include <linux/delay.h>
@@ -291,11 +292,11 @@ int enter_suspend_state(struct kona_idle_state *state, u32 ctrl_params)
 		opp_info.ctrl_prms = CCU_POLICY_FREQ_REG_INIT;
 		opp_info.freq_id = PROC_CCU_FREQ_ID_XTAL;
 		state->num_cpu_in_state++;
-		BUG_ON(state->num_cpu_in_state > CONFIG_NR_CPUS);
+		BUG_ON(state->num_cpu_in_state > num_cpus());
 		instrument_lpm(LPM_TRACE_ENTER_26MWFI,
 				(u16)state->num_cpu_in_state);
 
-		if (state->num_cpu_in_state == CONFIG_NR_CPUS) {
+		if (state->num_cpu_in_state == num_cpus()) {
 			pm_info.wfi_26mhz_cnt++;
 			freq_id = ccu_get_freq_policy(pm_info.proc_ccu,
 				CCU_POLICY(PM_DFS));
@@ -323,7 +324,7 @@ int enter_suspend_state(struct kona_idle_state *state, u32 ctrl_params)
 		instrument_lpm(LPM_TRACE_EXIT_26MWFI,
 				(u16)state->num_cpu_in_state);
 
-		if (state->num_cpu_in_state == CONFIG_NR_CPUS) {
+		if (state->num_cpu_in_state == num_cpus()) {
 			BUG_ON(freq_id == 0xFFFF);
 			opp_info.freq_id = freq_id;
 			ccu_set_freq_policy(pm_info.proc_ccu,
@@ -411,7 +412,11 @@ u32 num_cpus(void)
 	return (readl(KONA_SCU_VA + SCU_CONFIG_OFFSET) &
 		SCU_CONFIG_NUM_CPUS_MASK) + 1;
 #endif
+#if defined(CONFIG_MACH_HAWAII_SS_KYLEVE) && defined(CONFIG_SMP)
+	return num_possible_cpus();
+#else
 	return CONFIG_NR_CPUS;
+#endif
 }
 
 static int enter_retention_state(struct kona_idle_state *state)
